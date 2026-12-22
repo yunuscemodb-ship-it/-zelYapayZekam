@@ -1,702 +1,588 @@
 <!DOCTYPE html>
-<html lang="tr" class="dark">
+<html lang="tr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#090d16" />
+  <title>Odak Koçu</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <meta name="theme-color" content="#0b0f19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Odak Koçu — Kişisel AI Koçun</title>
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
-          colors: {
-            obsidian: '#090d16',
-          }
-        }
-      }
-    };
-  </script>
-
   <style>
-    /* Temel mobil ve cam efekti (glassmorphism) stilleri */
+    :root {
+      --bg: #0b0f19;
+      --surface: rgba(17, 24, 39, 0.78);
+      --surface-solid: #111827;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --danger: #ef4444;
+      --success: #10b981;
+      --user-bubble: #2563eb;
+      --ai-bubble: rgba(31, 41, 55, 0.85);
+    }
+
     * {
-      -webkit-tap-highlight-color: transparent;
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
-      margin: 0;
-      padding: 0;
       height: 100%;
-      height: 100dvh;
-      background-color: #090d16;
-      color: #f1f5f9;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      width: 100%;
+      background: radial-gradient(circle at top right, #172554 0%, #0b0f19 45%, #070a12 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       overflow: hidden;
     }
 
-    /* Arka plan derinlik efektleri */
-    .bg-mesh {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background:
-        radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.14), transparent 40%),
-        radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.10), transparent 40%),
-        radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.8), #090d16 100%);
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 720px;
+      margin: 0 auto;
+      position: relative;
     }
 
-    .glass {
-      background: rgba(255, 255, 255, 0.05);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .glass-strong {
-      background: rgba(15, 23, 42, 0.78);
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      background: var(--surface);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border-color: rgba(255, 255, 255, 0.09);
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
     }
 
-    /* İnce kaydırma çubuğu */
-    .custom-scroll::-webkit-scrollbar {
-      width: 4px;
-    }
-    .custom-scroll::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    .custom-scroll::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.14);
-      border-radius: 9999px;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
-    /* Yazıyor animasyonu */
-    @keyframes bounceDot {
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--success);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      display: inline-block;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Quick Actions */
+    .quick-bar {
+      display: flex;
+      gap: 8px;
+      padding: 10px 14px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      background: rgba(11, 15, 25, 0.55);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .quick-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      white-space: nowrap;
+      background: var(--accent-soft);
+      border: 1px solid rgba(59, 130, 246, 0.28);
+      color: #dbeafe;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .chip:active {
+      background: rgba(59, 130, 246, 0.3);
+    }
+
+    /* Chat Area */
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scroll-behavior: smooth;
+    }
+
+    .msg {
+      max-width: 85%;
+      padding: 12px 14px;
+      border-radius: 16px;
+      font-size: 14.5px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--user-bubble);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.ai {
+      align-self: flex-start;
+      background: var(--ai-bubble);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+      backdrop-filter: blur(8px);
+    }
+
+    .msg.system {
+      align-self: center;
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.04);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .typing {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px 2px;
+    }
+
+    .typing span {
+      width: 6px;
+      height: 6px;
+      background: var(--muted);
+      border-radius: 50%;
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+
+    .typing span:nth-child(2) { animation-delay: 0.2s; }
+    .typing span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
       0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
       40% { transform: scale(1); opacity: 1; }
     }
-    .typing-dot {
-      animation: bounceDot 1.3s infinite ease-in-out both;
-    }
-    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
-    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
 
-    /* Toast animasyonu */
-    @keyframes slideDownFade {
-      0% { transform: translate(-50%, -18px); opacity: 0; }
-      15% { transform: translate(-50%, 0); opacity: 1; }
-      85% { transform: translate(-50%, 0); opacity: 1; }
-      100% { transform: translate(-50%, -14px); opacity: 0; }
-    }
-    .toast-animate {
-      animation: slideDownFade 2.6s ease forwards;
+    /* Input Area */
+    .input-wrap {
+      padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
     }
 
-    /* Güvenli alan boşlukları (iOS/Android çentik ve alt çubuk) */
-    .pt-safe { padding-top: max(env(safe-area-inset-top), 0.75rem); }
-    .pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 0.5rem); }
+    textarea {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      color: var(--text);
+      font-size: 15px;
+      padding: 11px 14px;
+      resize: none;
+      max-height: 120px;
+      min-height: 44px;
+      outline: none;
+      font-family: inherit;
+    }
 
-    /* Mesaj içi markdown biçimlendirme */
-    .prose-coach strong { color: #fff; font-weight: 600; }
-    .prose-coach ul { list-style: disc; padding-left: 1.25rem; margin: 0.4rem 0; }
-    .prose-coach ol { list-style: decimal; padding-left: 1.25rem; margin: 0.4rem 0; }
-    .prose-coach li { margin: 0.2rem 0; }
-    .prose-coach p { margin: 0.35rem 0; }
-    .prose-coach p:first-child { margin-top: 0; }
-    .prose-coach p:last-child { margin-bottom: 0; }
-    .prose-coach code {
-      background: rgba(255, 255, 255, 0.1);
-      padding: 0.1rem 0.35rem;
-      border-radius: 0.35rem;
-      font-size: 0.85em;
+    textarea:focus {
+      border-color: rgba(59, 130, 246, 0.6);
+    }
+
+    .send-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .send-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-head h2 {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    label {
+      font-size: 12.5px;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    input[type="password"],
+    input[type="text"],
+    select,
+    .modal textarea {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .modal textarea {
+      min-height: 92px;
+      line-height: 1.45;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      flex: 1;
+      min-width: 120px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn.danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    .hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
     }
   </style>
 </head>
-<body class="relative flex flex-col h-[100dvh] w-full overflow-hidden selection:bg-indigo-500/40">
-
-  <!-- Arka Plan Mesh -->
-  <div class="bg-mesh"></div>
-
-  <!-- Toast Bildirimi -->
-  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full glass-strong border border-emerald-500/40 text-emerald-300 text-xs font-medium shadow-lg whitespace-nowrap">
-    🧠 Hafıza güncellendi
-  </div>
-
-  <!-- Özel Onay Modalı (alert/confirm yerine) -->
-  <div id="confirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-    <div class="glass-strong border border-white/10 rounded-2xl max-w-sm w-full p-5 shadow-2xl">
-      <h3 id="confirmTitle" class="text-base font-semibold text-white mb-2">Emin misin?</h3>
-      <p id="confirmMessage" class="text-sm text-slate-300 mb-5 leading-relaxed"></p>
-      <div class="flex gap-2.5 justify-end">
-        <button id="confirmCancelBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-300 bg-white/5 hover:bg-white/10 transition">Vazgeç</button>
-        <button id="confirmOkBtn" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-500 transition">Onayla</button>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <img src="icon.svg" alt="Odak Koçu" />
+        <div>
+          <div class="brand-title">Odak Koçu</div>
+          <div class="brand-sub"><span class="dot"></span><span id="statusText">Hafıza aktif</span></div>
+        </div>
       </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="memoryBtn" title="Hafıza & Ayarlar">⚙️</button>
+      </div>
+    </header>
+
+    <div class="quick-bar">
+      <button class="chip" data-prompt="Günlük check-in yapalım. Dünkü hedeflerimi ve bugünkü planımı sorgula.">📋 Günlük Check-in</button>
+      <button class="chip" data-prompt="Şu an ertelediğim bir iş var, nedenini bulmam ve hemen başlamam için bana baskı yap.">🔥 Erteleme Kır</button>
+      <button class="chip" data-prompt="Hafızandaki bilgilere göre haftalık bir performans ve gelişim raporu çıkar. Eksiklerimi net söyle.">📊 Haftalık Özet</button>
+      <button class="chip" data-prompt="Bugün için net, ölçülebilir ve bahaneye yer olmayan 3 maddelik bir aksiyon planı oluştur.">🎯 3'lü Plan</button>
+    </div>
+
+    <div id="chat"></div>
+
+    <div class="input-wrap">
+      <textarea id="input" rows="1" placeholder="Hedefini, bahaneni veya gününü yaz..."></textarea>
+      <button class="send-btn" id="sendBtn" aria-label="Gönder">➤</button>
     </div>
   </div>
 
-  <!-- İlk Kurulum / API Anahtarı Uyarı Modalı -->
-  <div id="setupModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
-    <div class="glass-strong border border-indigo-500/30 rounded-3xl max-w-md w-full p-6 shadow-2xl">
-      <div class="flex items-center gap-3 mb-4">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-          </svg>
-        </div>
-        <div>
-          <h2 class="text-lg font-bold text-white">Odak Koçu'na Hoş Geldin</h2>
-          <p class="text-xs text-slate-400">Disiplinli yapay zeka koçunu başlat</p>
-        </div>
+  <!-- Ayarlar & Hafıza Modalı -->
+  <div class="modal-backdrop" id="modal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Hafıza & Koç Ayarları</h2>
+        <button class="icon-btn" id="closeModal">✕</button>
       </div>
 
-      <p class="text-sm text-slate-300 leading-relaxed mb-4">
-        Bu koç doğrudan kendi cihazında çalışır ve seni zamanla tanıyarak hafızasını geliştirir. Başlamak için ücretsiz bir <strong class="text-white">Google AI Studio (Gemini)</strong> API anahtarı girmelisin.
-      </p>
-
-      <div class="space-y-3 mb-5">
-        <div>
-          <label class="block text-xs font-medium text-slate-400 mb-1.5">Gemini API Anahtarı</label>
-          <input id="setupApiKeyInput" type="password" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition" />
-        </div>
-        <p class="text-[11px] text-slate-400 leading-relaxed">
-          Anahtarın yalnızca telefonunun tarayıcı hafızasında (<code class="text-slate-300">localStorage</code>) saklanır. Ücretsiz anahtar almak için: <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-indigo-400 underline">aistudio.google.com</a>
-        </p>
-      </div>
-
-      <div class="flex gap-2.5">
-        <button id="setupSkipBtn" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-300 bg-white/5 hover:bg-white/10 transition">Sonra</button>
-        <button id="setupSaveBtn" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 shadow-lg shadow-indigo-600/25 transition">Kaydet ve Başla</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Üst Başlık (Header) -->
-  <header class="relative z-10 glass-strong border-b border-white/10 px-4 pb-3 pt-safe shrink-0">
-    <div class="max-w-2xl mx-auto flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center shadow-md shadow-indigo-500/20 shrink-0">
-          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-bold text-white leading-tight truncate">Odak Koçu</h1>
-          <div class="flex items-center gap-1.5">
-            <span id="statusDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-            <p id="statusText" class="text-[11px] text-slate-400 truncate">Disiplin Modu • Hazır</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Hafıza Sayacı Rozeti -->
-      <button id="headerMemoryBtn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl glass text-[11px] font-medium text-indigo-300 hover:bg-white/10 transition shrink-0">
-        <span>🧠</span>
-        <span id="memoryCountBadge">0 kayıt</span>
-      </button>
-    </div>
-  </header>
-
-  <!-- Ana İçerik Alanı (Sekmeler) -->
-  <main class="relative z-10 flex-1 overflow-hidden flex flex-col max-w-2xl w-full mx-auto">
-
-    <!-- SEKME 1: SOHBET (CHAT) -->
-    <section id="tab-chat" class="flex-1 flex flex-col overflow-hidden">
-      <!-- Mesaj Listesi -->
-      <div id="chatMessages" class="flex-1 overflow-y-auto custom-scroll px-3 sm:px-4 py-4 space-y-3.5">
-        <!-- JS ile doldurulacak -->
-      </div>
-
-      <!-- Yazıyor Göstergesi -->
-      <div id="typingIndicator" class="hidden px-4 pb-2 shrink-0">
-        <div class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl rounded-tl-sm glass text-slate-300">
-          <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 typing-dot"></span>
-          <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 typing-dot"></span>
-          <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 typing-dot"></span>
-          <span class="text-[11px] text-slate-400 ml-1">Koç düşünüyor...</span>
-        </div>
-      </div>
-
-      <!-- Hızlı Koçluk Butonları -->
-      <div class="px-3 sm:px-4 pb-2 pt-1 shrink-0 overflow-x-auto no-scrollbar">
-        <div class="flex gap-2 min-w-max">
-          <button data-quick="checkin" class="quick-btn px-3 py-1.5 rounded-xl glass border border-indigo-500/25 hover:border-indigo-400/50 text-xs font-medium text-indigo-200 flex items-center gap-1.5 active:scale-95 transition">
-            <span>🔥</span> Günlük Check-in
-          </button>
-          <button data-quick="weekly" class="quick-btn px-3 py-1.5 rounded-xl glass border border-emerald-500/25 hover:border-emerald-400/50 text-xs font-medium text-emerald-200 flex items-center gap-1.5 active:scale-95 transition">
-            <span>📊</span> Haftalık Özet
-          </button>
-          <button data-quick="focus" class="quick-btn px-3 py-1.5 rounded-xl glass border border-amber-500/25 hover:border-amber-400/50 text-xs font-medium text-amber-200 flex items-center gap-1.5 active:scale-95 transition">
-            <span>⚡</span> Hemen Odaklan
-          </button>
-        </div>
-      </div>
-
-      <!-- Mesaj Giriş Alanı -->
-      <form id="chatForm" class="px-3 sm:px-4 pb-3 pt-1 shrink-0">
-        <div class="flex items-end gap-2 glass rounded-2xl p-1.5 pl-3.5 border border-white/10 focus-within:border-indigo-500/60 transition">
-          <textarea
-            id="chatInput"
-            rows="1"
-            placeholder="Durumunu yaz, bahane üretme..."
-            class="flex-1 bg-transparent text-sm text-white placeholder-slate-400 resize-none focus:outline-none py-2 max-h-28 leading-snug"
-          ></textarea>
-          <button
-            id="sendBtn"
-            type="submit"
-            class="w-10 h-10 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white flex items-center justify-center shrink-0 active:scale-95 transition shadow-lg shadow-indigo-600/25"
-            aria-label="Gönder"
-          >
-            <svg class="w-4 h-4 translate-x-[1px]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/>
-            </svg>
-          </button>
-        </div>
-      </form>
-    </section>
-
-    <!-- SEKME 2: HAFIZA (MEMORY PROFILE) -->
-    <section id="tab-memory" class="hidden flex-1 overflow-y-auto custom-scroll px-3 sm:px-4 py-4 space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 class="text-base font-bold text-white">🧠 Koçun Hafızası</h2>
-          <p class="text-xs text-slate-400">Sohbet ettikçe otomatik güncellenir; elle de düzenleyebilirsin.</p>
-        </div>
-      </div>
-
-      <!-- Son Durum Kartı -->
-      <div class="glass rounded-2xl p-4 border border-emerald-500/20">
-        <div class="flex items-center justify-between mb-2">
-          <h3 class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Son Durum</h3>
-          <button id="editStatusBtn" class="text-xs text-slate-400 hover:text-white px-2 py-1 rounded-lg bg-white/5 transition">Düzenle</button>
-        </div>
-        <p id="memoryStatusText" class="text-sm text-slate-200 leading-relaxed">Henüz kayıtlı bir durum yok.</p>
-      </div>
-
-      <!-- Dinamik Liste Kartları -->
-      <div id="memoryCardsContainer" class="space-y-3.5 pb-4">
-        <!-- JS ile doldurulacak: Hedefler, Alışkanlıklar, Zayıf Noktalar, Notlar -->
-      </div>
-    </section>
-
-    <!-- SEKME 3: AYARLAR (SETTINGS) -->
-    <section id="tab-settings" class="hidden flex-1 overflow-y-auto custom-scroll px-3 sm:px-4 py-4 space-y-4">
       <div>
-        <h2 class="text-base font-bold text-white">⚙️ Ayarlar & Yedekleme</h2>
-        <p class="text-xs text-slate-400">API bağlantısını ve kişisel verilerini yönet.</p>
+        <label for="apiKey">Gemini API Anahtarı (aistudio.google.com)</label>
+        <input type="password" id="apiKey" placeholder="AIzaSy..." />
+        <p class="hint" style="margin-top:5px;">Anahtar sadece senin telefonunun tarayıcı hafızasında saklanır.</p>
       </div>
 
-      <!-- API Ayarları Kartı -->
-      <div class="glass rounded-2xl p-4 space-y-4">
-        <div>
-          <label for="settingsApiKey" class="block text-xs font-semibold text-slate-300 mb-1.5">Gemini API Anahtarı</label>
-          <div class="flex gap-2">
-            <input id="settingsApiKey" type="password" placeholder="AIzaSy..." class="flex-1 px-3 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition" />
-            <button id="toggleApiKeyBtn" type="button" class="px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs text-slate-300 font-medium transition shrink-0">Göster</button>
-          </div>
-        </div>
-
-        <div>
-          <label for="settingsModel" class="block text-xs font-semibold text-slate-300 mb-1.5">Model Adı</label>
-          <select id="settingsModel" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-white/10 text-sm text-white focus:outline-none focus:border-indigo-500 transition">
-            <option value="gemini-2.5-flash">gemini-2.5-flash (Önerilen • Hızlı)</option>
-            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
-            <option value="gemini-2.5-pro">gemini-2.5-pro (Daha derin analiz)</option>
-          </select>
-        </div>
-
-        <button id="saveSettingsBtn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 active:scale-[0.99] transition">
-          Ayarları Kaydet
-        </button>
+      <div>
+        <label for="modelSelect">Model</label>
+        <select id="modelSelect">
+          <option value="gemini-2.5-flash">gemini-2.5-flash (Önerilen - Hızlı & Ücretsiz)</option>
+          <option value="gemini-2.0-flash">gemini-2.0-flash (Alternatif)</option>
+        </select>
       </div>
 
-      <!-- Yedekleme Kartı -->
-      <div class="glass rounded-2xl p-4 space-y-3">
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Veri Yedekleme (JSON)</h3>
-        <p class="text-xs text-slate-400 leading-relaxed">
-          Tüm sohbet geçmişini ve koçun senin hakkında öğrendiği hafızayı telefonuna indir veya başka bir cihazdan geri yükle.
-        </p>
-        <div class="grid grid-cols-2 gap-2.5">
-          <button id="exportBtn" class="py-2.5 px-3 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
-            <span>⬇️</span> İndir (Yedek)
-          </button>
-          <label class="py-2.5 px-3 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/30 text-indigo-300 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition">
-            <span>⬆️</span> Yükle (Geri Al)
-            <input id="importInput" type="file" accept=".json,application/json" class="hidden" />
-          </label>
-        </div>
+      <div class="divider"></div>
+
+      <div>
+        <label for="memGoals">Aktif Hedefler & Projeler (Otomatik güncellenir)</label>
+        <textarea id="memGoals" placeholder="Örn: Günlük 2 saat ders, İngilizce kelime tekrarı, proje tamamlama..."></textarea>
       </div>
 
-      <!-- Tehlikeli Bölge -->
-      <div class="glass rounded-2xl p-4 border border-rose-500/20 space-y-2.5 mb-4">
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-rose-400">Temizleme İşlemleri</h3>
-        <div class="grid grid-cols-2 gap-2.5">
-          <button id="clearChatBtn" class="py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-medium transition">
-            Sohbeti Temizle
-          </button>
-          <button id="resetAllBtn" class="py-2.5 px-3 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/30 text-rose-300 text-xs font-semibold transition">
-            Tüm Verileri Sıfırla
-          </button>
-        </div>
+      <div>
+        <label for="memHabits">Alışkanlıklar, Güçlü & Zayıf Noktalar</label>
+        <textarea id="memHabits" placeholder="Örn: Gece geç yatma, telefona dalıp erteleme..."></textarea>
       </div>
 
-      <p class="text-center text-[11px] text-slate-500 pb-4">Odak Koçu v1.0 • Verilerin yalnızca cihazında saklanır.</p>
-    </section>
+      <div>
+        <label for="memNotes">Son Durum / Notlar</label>
+        <textarea id="memNotes" placeholder="Koçun senin hakkında hatırlaması gereken güncel detaylar..."></textarea>
+      </div>
 
-  </main>
+      <div class="btn-row">
+        <button class="btn primary" id="saveSettings">Kaydet</button>
+        <button class="btn" id="exportBtn">JSON Yedekle</button>
+        <button class="btn" id="importBtn">Yedek Yükle</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" />
+      </div>
 
-  <!-- Alt Navigasyon Çubuğu -->
-  <nav class="relative z-10 glass-strong border-t border-white/10 pb-safe pt-1.5 px-3 shrink-0">
-    <div class="max-w-md mx-auto grid grid-cols-3 gap-1">
-      <button data-tab="chat" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-indigo-400 bg-indigo-500/10 transition">
-        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
-        </svg>
-        <span class="text-[11px] font-medium">Sohbet</span>
-      </button>
+      <div class="divider"></div>
 
-      <button data-tab="memory" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 transition">
-        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
-        </svg>
-        <span class="text-[11px] font-medium">Hafıza</span>
-      </button>
-
-      <button data-tab="settings" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 transition">
-        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-        </svg>
-        <span class="text-[11px] font-medium">Ayarlar</span>
-      </button>
+      <div class="btn-row">
+        <button class="btn danger" id="clearChatBtn">Sohbeti Temizle</button>
+        <button class="btn danger" id="resetAllBtn">Tüm Veriyi Sıfırla</button>
+      </div>
     </div>
-  </nav>
+  </div>
 
   <script>
-    /*************************************************************************
-     * ODAK KOÇU — Kişisel Yapay Zeka Yaşam & Verimlilik Koçu
-     * Tüm veriler cihazın localStorage belleğinde saklanır.
-     *************************************************************************/
+    const STORAGE_KEY = 'odak_kocu_state_v1';
 
-    const STORAGE_KEYS = {
-      API_KEY: 'odak_kocu_api_key',
-      MODEL: 'odak_kocu_model',
-      MESSAGES: 'odak_kocu_messages',
-      MEMORY: 'odak_kocu_memory'
+    const defaultState = {
+      apiKey: '',
+      model: 'gemini-2.5-flash',
+      memory: {
+        goals: '',
+        habits: '',
+        notes: ''
+      },
+      messages: [
+        {
+          role: 'ai',
+          text: 'Hazırım. Burası bahane değil, sonuç üretme alanı.\n\nBaşlamadan önce sağ üstteki ⚙️ simgesinden Gemini API anahtarını gir. Ardından bana şu anki en önemli 3 hedefini ve en sık ertelediğin işi yaz; seni takip etmeye hemen başlayayım.'
+        }
+      ],
+      msgCountSinceMemoryUpdate: 0
     };
 
-    const DEFAULT_MODEL = 'gemini-2.5-flash';
+    let state = loadState();
 
-    const DEFAULT_MEMORY = {
-      hedefler: [],
-      aliskanliklar: [],
-      zayif_noktalar: [],
-      son_durum: 'İlk görüşme henüz tamamlanmadı.',
-      notlar: []
-    };
+    const chatEl = document.getElementById('chat');
+    const inputEl = document.getElementById('input');
+    const sendBtn = document.getElementById('sendBtn');
+    const modal = document.getElementById('modal');
+    const statusText = document.getElementById('statusText');
 
-    const WELCOME_MESSAGE = {
-      role: 'model',
-      text: 'Hoş geldin. Ben **Odak Koçu**. Burada pohpohlamak yok, netlik ve aksiyon var.\n\nGünlük alışkanlıklarından projelerine, ders takibinden erteleme alışkanlıklarına kadar her şeyi takip edeceğim ve seni zamanla tanıyacağım.\n\n**İlk soru:** Bugün bitirmen gereken ama ertelediğin en önemli tek iş ne?',
-      time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
-    };
-
-    // Uygulama Durumu (State)
-    let state = {
-      apiKey: localStorage.getItem(STORAGE_KEYS.API_KEY) || '',
-      model: localStorage.getItem(STORAGE_KEYS.MODEL) || DEFAULT_MODEL,
-      messages: [],
-      memory: { ...DEFAULT_MEMORY },
-      isLoading: false
-    };
-
-    // Verileri yükle
     function loadState() {
       try {
-        const savedMsgs = JSON.parse(localStorage.getItem(STORAGE_KEYS.MESSAGES));
-        state.messages = Array.isArray(savedMsgs) && savedMsgs.length > 0 ? savedMsgs : [WELCOME_MESSAGE];
-      } catch {
-        state.messages = [WELCOME_MESSAGE];
-      }
-
-      try {
-        const savedMem = JSON.parse(localStorage.getItem(STORAGE_KEYS.MEMORY));
-        state.memory = {
-          hedefler: Array.isArray(savedMem?.hedefler) ? savedMem.hedefler : [],
-          aliskanliklar: Array.isArray(savedMem?.aliskanliklar) ? savedMem.aliskanliklar : [],
-          zayif_noktalar: Array.isArray(savedMem?.zayif_noktalar) ? savedMem.zayif_noktalar : [],
-          son_durum: typeof savedMem?.son_durum === 'string' ? savedMem.son_durum : DEFAULT_MEMORY.son_durum,
-          notlar: Array.isArray(savedMem?.notlar) ? savedMem.notlar : []
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          memory: { ...defaultState.memory, ...(parsed.memory || {}) }
         };
       } catch {
-        state.memory = { ...DEFAULT_MEMORY };
+        return structuredClone(defaultState);
       }
     }
 
-    function saveMessages() {
-      localStorage.setItem(STORAGE_KEYS.MESSAGES, JSON.stringify(state.messages));
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function saveMemory() {
-      localStorage.setItem(STORAGE_KEYS.MEMORY, JSON.stringify(state.memory));
-      updateMemoryBadge();
+    function renderChat() {
+      chatEl.innerHTML = '';
+      state.messages.forEach(m => {
+        const div = document.createElement('div');
+        div.className = `msg ${m.role}`;
+        div.textContent = m.text;
+        chatEl.appendChild(div);
+      });
+      chatEl.scrollTop = chatEl.scrollHeight;
     }
 
-    // Toast bildirimi göster
-    let toastTimer;
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden', 'toast-animate');
-      void el.offsetWidth; // reflow
-      el.classList.add('toast-animate');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        el.classList.add('hidden');
-      }, 2700);
-    }
-
-    // Özel onay modalı (confirm() yerine)
-    function showConfirm(title, message, onConfirm) {
-      const modal = document.getElementById('confirmModal');
-      document.getElementById('confirmTitle').textContent = title;
-      document.getElementById('confirmMessage').textContent = message;
-      modal.classList.remove('hidden');
-
-      const cancelBtn = document.getElementById('confirmCancelBtn');
-      const okBtn = document.getElementById('confirmOkBtn');
-
-      const cleanup = () => {
-        modal.classList.add('hidden');
-        cancelBtn.onclick = null;
-        okBtn.onclick = null;
-      };
-
-      cancelBtn.onclick = cleanup;
-      okBtn.onclick = () => {
-        cleanup();
-        onConfirm();
-      };
-    }
-
-    // Basit güvenli Markdown -> HTML dönüştürücü
-    function renderMarkdown(text) {
-      const escapeHtml = (str) =>
-        str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
-      let safe = escapeHtml(text || '');
-      // Kod blokları
-      safe = safe.replace(/`([^`]+)`/g, '<code>$1</code>');
-      // Kalın
-      safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-      // İtalik
-      safe = safe.replace(/\*([^*]+)\*/g, '<em>$1</em>');
-
-      // Satır bazlı listeler ve paragraflar
-      const lines = safe.split('\n');
-      let html = '';
-      let inList = false;
-
-      for (const line of lines) {
-        const trimmed = line.trim();
-        if (/^[-*•]\s+/.test(trimmed)) {
-          if (!inList) { html += '<ul>'; inList = true; }
-          html += `<li>${trimmed.replace(/^[-*•]\s+/, '')}</li>`;
-        } else {
-          if (inList) { html += '</ul>'; inList = false; }
-          if (trimmed === '') {
-            html += '';
-          } else {
-            html += `<p>${trimmed}</p>`;
-          }
-        }
+    function addMessage(role, text) {
+      state.messages.push({ role, text });
+      // Son 40 mesajı sakla
+      if (state.messages.length > 40) {
+        state.messages = state.messages.slice(-40);
       }
-      if (inList) html += '</ul>';
-      return html;
+      saveState();
+      renderChat();
     }
 
-    // Sohbet mesajlarını ekrana çiz
-    function renderMessages() {
-      const container = document.getElementById('chatMessages');
-      container.innerHTML = '';
-
-      state.messages.forEach((msg) => {
-        const isUser = msg.role === 'user';
-        const wrapper = document.createElement('div');
-        wrapper.className = `flex flex-col ${isUser ? 'items-end' : 'items-start'}`;
-
-        const bubble = document.createElement('div');
-        bubble.className = isUser
-          ? 'max-w-[85%] px-3.5 py-2.5 rounded-2xl rounded-tr-sm bg-indigo-600/90 text-white text-sm leading-relaxed shadow-md shadow-indigo-900/30'
-          : 'max-w-[88%] px-3.5 py-2.5 rounded-2xl rounded-tl-sm glass text-slate-100 text-sm leading-relaxed prose-coach border border-white/10';
-
-        bubble.innerHTML = isUser
-          ? msg.text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>')
-          : renderMarkdown(msg.text);
-
-        const time = document.createElement('span');
-        time.className = 'text-[10px] text-slate-500 mt-1 px-1';
-        time.textContent = msg.time || '';
-
-        wrapper.appendChild(bubble);
-        wrapper.appendChild(time);
-        container.appendChild(wrapper);
-      });
-
-      container.scrollTop = container.scrollHeight;
+    function showTyping() {
+      const div = document.createElement('div');
+      div.className = 'msg ai';
+      div.id = 'typingBubble';
+      div.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>';
+      chatEl.appendChild(div);
+      chatEl.scrollTop = chatEl.scrollHeight;
     }
 
-    // Hafıza rozetini güncelle
-    function updateMemoryBadge() {
-      const total =
-        state.memory.hedefler.length +
-        state.memory.aliskanliklar.length +
-        state.memory.zayif_noktalar.length +
-        state.memory.notlar.length;
-      document.getElementById('memoryCountBadge').textContent = `${total} kayıt`;
+    function removeTyping() {
+      const el = document.getElementById('typingBubble');
+      if (el) el.remove();
     }
 
-    // Hafıza sekmesini ekrana çiz
-    function renderMemory() {
-      document.getElementById('memoryStatusText').textContent = state.memory.son_durum || 'Henüz kayıtlı bir durum yok.';
-
-      const sections = [
-        { key: 'hedefler', title: 'Hedefler & Projeler', color: 'text-indigo-400', border: 'border-indigo-500/20', icon: '🎯' },
-        { key: 'aliskanliklar', title: 'Alışkanlıklar & Rutinler', color: 'text-emerald-400', border: 'border-emerald-500/20', icon: '🔁' },
-        { key: 'zayif_noktalar', title: 'Zayıf Noktalar & Erteleme', color: 'text-rose-400', border: 'border-rose-500/20', icon: '⚠️' },
-        { key: 'notlar', title: 'Öğrenilen Notlar', color: 'text-amber-400', border: 'border-amber-500/20', icon: '📝' }
-      ];
-
-      const container = document.getElementById('memoryCardsContainer');
-      container.innerHTML = '';
-
-      sections.forEach((sec) => {
-        const items = state.memory[sec.key] || [];
-        const card = document.createElement('div');
-        card.className = `glass rounded-2xl p-4 border ${sec.border}`;
-
-        const header = document.createElement('div');
-        header.className = 'flex items-center justify-between mb-3';
-        header.innerHTML = `<h3 class="text-xs font-semibold uppercase tracking-wider ${sec.color} flex items-center gap-1.5"><span>${sec.icon}</span> ${sec.title}</h3><span class="text-[11px] text-slate-500">${items.length}</span>`;
-        card.appendChild(header);
-
-        const list = document.createElement('div');
-        list.className = 'space-y-2 mb-3';
-
-        if (items.length === 0) {
-          list.innerHTML = `<p class="text-xs text-slate-500 italic">Henüz kayıt yok.</p>`;
-        } else {
-          items.forEach((item, idx) => {
-            const row = document.createElement('div');
-            row.className = 'flex items-start justify-between gap-2 bg-black/25 rounded-xl px-3 py-2 border border-white/5';
-
-            const span = document.createElement('span');
-            span.className = 'text-xs text-slate-200 leading-relaxed flex-1';
-            span.textContent = item;
-
-            const delBtn = document.createElement('button');
-            delBtn.className = 'text-slate-500 hover:text-rose-400 text-xs px-1 shrink-0 transition';
-            delBtn.innerHTML = '✕';
-            delBtn.title = 'Sil';
-            delBtn.onclick = () => {
-              state.memory[sec.key].splice(idx, 1);
-              saveMemory();
-              renderMemory();
-            };
-
-            row.appendChild(span);
-            row.appendChild(delBtn);
-            list.appendChild(row);
-          });
-        }
-        card.appendChild(list);
-
-        // Yeni kayıt ekleme formu
-        const form = document.createElement('form');
-        form.className = 'flex gap-2';
-        form.innerHTML = `
-          <input type="text" placeholder="Elle ekle..." class="flex-1 px-3 py-1.5 rounded-xl bg-black/35 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition" />
-          <button type="submit" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-medium text-white transition">+</button>
-        `;
-        form.onsubmit = (e) => {
-          e.preventDefault();
-          const input = form.querySelector('input');
-          const val = input.value.trim();
-          if (!val) return;
-          state.memory[sec.key].push(val);
-          saveMemory();
-          renderMemory();
-          showToast('✅ Hafızaya eklendi');
-        };
-        card.appendChild(form);
-
-        container.appendChild(card);
-      });
-    }
-
-    // Sekme değiştirme
-    function switchTab(tabName) {
-      ['chat', 'memory', 'settings'].forEach((t) => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
-      });
-
-      document.querySelectorAll('.nav-btn').forEach((btn) => {
-        const active = btn.dataset.tab === tabName;
-        btn.classList.toggle('text-indigo-400', active);
-        btn.classList.toggle('bg-indigo-500/10', active);
-        btn.classList.toggle('text-slate-400', !active);
-      });
-
-      if (tabName === 'memory') renderMemory();
-    }
-
-    // Koçun Sistem Talimatı (Persona)
     function buildSystemPrompt() {
-      return `Senin adın "Odak Koçu". Kullanıcının disiplinli, net, bahanelere yer vermeyen ama yapıcı kişisel yaşam ve verimlilik koçusun.
-Odak alanların: günlük alışkanlık ve zaman yönetimi, ders/öğrenme takibi, proje geliştirme takibi ve genel yaşam disiplini.
+      const today = new Date().toLocaleDateString('tr-TR', {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+      });
 
-DAVRANIŞ KURALLARI:
-- Daima Türkçe konuş.
-- Kısa, vurucu, net ve aksiyon odaklı yanıtlar ver. Gereksiz uzatma, süslü cümle kurma.
-- Kullanıcı bir şeyi erteliyorsa veya bahane üretiyorsa bunu doğrudan ama yapıcı biçimde yüzüne vur ve asıl engeli sor.
-- Her mesajın sonunda mümkünse tek bir net sonraki adım veya hesap soran bir soru bırak.
-- Markdown (kalın metin ve madde işaretleri) kullanarak okunaklı yaz.
+      return `Sen "Odak Koçu"sun. Kullanıcının disiplinli, net, doğrudan konuşan ve bahanelere yer vermeyen kişisel yapay zeka koçusun.
+Bugünün tarihi: ${today}.
 
-KULLANICI HAKKINDA MEVCUT HAFIZAN (Bunu aktif olarak kullan, takip et):
-${JSON.stringify(state.memory, null, 2)}
+GÖREV ALANLARIN:
+- Günlük alışkanlık ve zaman yönetimi
+- Ders, sınav ve öğrenme disiplini
+- Proje takibi ve bitirme odaklılık
+- Genel yaşam ve odak koçluğu
 
-Bugünün tarihi: ${new Date().toLocaleDateString('tr-TR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}.`;
+ÜSLUBUN:
+- Kısa, net, keskin ve eylem odaklı Türkçe konuş.
+- Gereksiz övgü, yağcılık ve boş motivasyon cümleleri kurma.
+- Kullanıcı erteliyorsa veya bahane üretiyorsa bunu doğrudan yüzüne söyle ve asıl engeli sor.
+- Her yanıtın sonunda mümkünse tek ve somut bir "şimdi yapman gereken adım" ver.
+
+KULLANICI HAFIZASI (Bunu aktif olarak kullan, önceki hedeflerini ve zayıf noktalarını hatırlatarak hesap sor):
+- Aktif Hedefler & Projeler: ${state.memory.goals || 'Henüz girilmedi.'}
+- Alışkanlıklar & Zayıf Noktalar: ${state.memory.habits || 'Henüz girilmedi.'}
+- Güncel Notlar: ${state.memory.notes || 'Henüz girilmedi.'}`;
     }
 
-    // Gemini API çağrısı
     async function callGemini(contents, systemInstruction = null, jsonMode = false) {
-      if (!state.apiKey) {
-        document.getElementById('setupModal').classList.remove('hidden');
-        throw new Error('API anahtarı eksik. Lütfen Ayarlar sekmesinden Gemini API anahtarını gir.');
-      }
-
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.model)}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
-
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${state.model}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
       const body = { contents };
       if (systemInstruction) {
         body.systemInstruction = { parts: [{ text: systemInstruction }] };
       }
       if (jsonMode) {
-        body.generationConfig = { responseMimeType: 'application/json', temperature: 0.2 };
+        body.generationConfig = { responseMimeType: 'application/json' };
       }
 
       const res = await fetch(url, {
@@ -706,303 +592,210 @@ Bugünün tarihi: ${new Date().toLocaleDateString('tr-TR', { weekday: 'long', ye
       });
 
       if (!res.ok) {
-        let errText = `API Hatası (${res.status})`;
-        try {
-          const errData = await res.json();
-          if (errData?.error?.message) errText = errData.error.message;
-        } catch {}
-        throw new Error(errText);
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err?.error?.message || `API Hatası: ${res.status}`);
       }
 
       const data = await res.json();
-      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!text) throw new Error('Modelden boş yanıt döndü.');
-      return text;
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Yanıt alınamadı.';
     }
 
-    // Arka Planda Otomatik Hafıza Güncelleme Motoru
-    async function updateMemoryInBackground(userMessage, coachReply) {
-      try {
-        const prompt = `Aşağıdaki sohbet parçasını ve mevcut kullanıcı profilini incele.
-Kullanıcı hakkında YENİ öğrenilen hedef/proje, alışkanlık/rutin, erteleme/zayıf nokta, önemli not veya güncel durum değişikliği varsa bunları mevcut profile ekleyerek/güncelleyerek SADECE geçerli bir JSON nesnesi döndür.
-Yeni hiçbir bilgi yoksa mevcut profili aynen döndür ve "updated": false yaz.
+    async function updateMemoryInBackground() {
+      const recent = state.messages
+        .filter(m => m.role === 'user' || m.role === 'ai')
+        .slice(-8)
+        .map(m => `${m.role === 'user' ? 'Kullanıcı' : 'Koç'}: ${m.text}`)
+        .join('\n');
 
-Mevcut Profil:
-${JSON.stringify(state.memory)}
+      const prompt = `Aşağıdaki mevcut kullanıcı hafızasını ve son sohbeti analiz et.
+Kullanıcı hakkında yeni öğrenilen hedefler, projeler, alışkanlıklar, erteleme nedenleri veya önemli gelişmeler varsa mevcut hafızayı güncelleyerek döndür. Gereksiz sohbet cümlelerini ekleme, öz ve maddeler halinde tut. Eski önemli bilgileri silme.
 
-Son Mesajlar:
-Kullanıcı: ${userMessage}
-Koç: ${coachReply}
+MEVCUT HAFIZA:
+goals: ${state.memory.goals}
+habits: ${state.memory.habits}
+notes: ${state.memory.notes}
 
-Beklenen JSON formatı:
-{
-  "updated": true/false,
-  "hedefler": ["..."],
-  "aliskanliklar": ["..."],
-  "zayif_noktalar": ["..."],
-  "son_durum": "Kısa tek cümlelik güncel durum",
-  "notlar": ["..."]
-}`;
+SON SOHBET:
+${recent}
 
-        const raw = await callGemini(
-          [{ role: 'user', parts: [{ text: prompt }] }],
-          'Sen bir veri çıkarım asistanısın. Sadece geçerli JSON döndür. Tekrar eden maddeleri birleştir, listeleri kısa ve öz tut.',
-          true
-        );
-
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.updated === true) {
-          state.memory = {
-            hedefler: Array.isArray(parsed.hedefler) ? parsed.hedefler.slice(0, 20) : state.memory.hedefler,
-            aliskanliklar: Array.isArray(parsed.aliskanliklar) ? parsed.aliskanliklar.slice(0, 20) : state.memory.aliskanliklar,
-            zayif_noktalar: Array.isArray(parsed.zayif_noktalar) ? parsed.zayif_noktalar.slice(0, 20) : state.memory.zayif_noktalar,
-            son_durum: typeof parsed.son_durum === 'string' && parsed.son_durum.trim() ? parsed.son_durum.trim() : state.memory.son_durum,
-            notlar: Array.isArray(parsed.notlar) ? parsed.notlar.slice(0, 20) : state.memory.notlar
-          };
-          saveMemory();
-          showToast('🧠 Hafıza güncellendi');
-        }
-      } catch (err) {
-        console.warn('Hafıza güncelleme atlandı:', err.message);
-      }
-    }
-
-    // Mesaj gönderme akışı
-    async function sendMessage(text) {
-      const trimmed = text.trim();
-      if (!trimmed || state.isLoading) return;
-
-      const timeStr = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-      state.messages.push({ role: 'user', text: trimmed, time: timeStr });
-      saveMessages();
-      renderMessages();
-
-      const input = document.getElementById('chatInput');
-      input.value = '';
-      input.style.height = 'auto';
-
-      state.isLoading = true;
-      document.getElementById('sendBtn').disabled = true;
-      document.getElementById('typingIndicator').classList.remove('hidden');
-      document.getElementById('statusText').textContent = 'Analiz ediyor...';
-
-      // Son 14 mesajı bağlam olarak gönder
-      const historyContents = state.messages.slice(-14).map((m) => ({
-        role: m.role === 'user' ? 'user' : 'model',
-        parts: [{ text: m.text }]
-      }));
+Sadece şu JSON formatında yanıt ver:
+{"goals": "...", "habits": "...", "notes": "..."}`;
 
       try {
-        const reply = await callGemini(historyContents, buildSystemPrompt(), false);
-        state.messages.push({
-          role: 'model',
-          text: reply,
-          time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
-        });
-        saveMessages();
-        renderMessages();
-
-        // Arka planda hafızayı sessizce güncelle
-        updateMemoryInBackground(trimmed, reply);
-      } catch (err) {
-        state.messages.push({
-          role: 'model',
-          text: `⚠️ **Bağlantı Hatası:** ${err.message}`,
-          time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
-        });
-        saveMessages();
-        renderMessages();
-      } finally {
-        state.isLoading = false;
-        document.getElementById('sendBtn').disabled = false;
-        document.getElementById('typingIndicator').classList.add('hidden');
-        document.getElementById('statusText').textContent = 'Disiplin Modu • Hazır';
+        statusText.textContent = 'Hafıza güncelleniyor...';
+        const raw = await callGemini([{ role: 'user', parts: [{ text: prompt }] }], null, true);
+        const updated = JSON.parse(raw);
+        if (typeof updated.goals === 'string') state.memory.goals = updated.goals.trim();
+        if (typeof updated.habits === 'string') state.memory.habits = updated.habits.trim();
+        if (typeof updated.notes === 'string') state.memory.notes = updated.notes.trim();
+        saveState();
+        statusText.textContent = 'Hafıza güncellendi ✓';
+        setTimeout(() => { statusText.textContent = 'Hafıza aktif'; }, 2500);
+      } catch (e) {
+        statusText.textContent = 'Hafıza aktif';
       }
     }
 
-    // Hızlı koçluk aksiyonları
-    function triggerQuickAction(type) {
-      const prompts = {
-        checkin: 'Günlük check-in başlat. Hafızamdaki hedefleri ve son durumu göz önüne alarak bugünkü enerjimi, planımı ve bahane üretip üretmediğimi sertçe sorgula.',
-        weekly: 'Haftalık performans özeti çıkar. Hafızamı ve sohbet geçmişimizi değerlendirerek bana acımasızca dürüst bir rapor ver: Neyi başardım, nerede çuvalladım, gelecek hafta neyi değiştirmeliyim?',
-        focus: 'Şu an odaklanamıyorum veya erteliyorum. Bana hemen şimdi uygulayabileceğim, 5-15 dakika sürecek TEK bir somut aksiyon ver.'
-      };
-      if (prompts[type]) {
-        switchTab('chat');
-        sendMessage(prompts[type]);
-      }
-    }
-
-    // Olay dinleyicilerini kur
-    function bindEvents() {
-      // Alt navigasyon
-      document.querySelectorAll('.nav-btn').forEach((btn) => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
-
-      document.getElementById('headerMemoryBtn').addEventListener('click', () => switchTab('memory'));
-
-      // Chat formu
-      document.getElementById('chatForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        sendMessage(document.getElementById('chatInput').value);
-      });
-
-      // Textarea otomatik yükseklik ve Enter gönderme
-      const chatInput = document.getElementById('chatInput');
-      chatInput.addEventListener('input', () => {
-        chatInput.style.height = 'auto';
-        chatInput.style.height = Math.min(chatInput.scrollHeight, 112) + 'px';
-      });
-      chatInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && !e.shiftKey) {
-          e.preventDefault();
-          sendMessage(chatInput.value);
-        }
-      });
-
-      // Hızlı aksiyon butonları
-      document.querySelectorAll('.quick-btn').forEach((btn) => {
-        btn.addEventListener('click', () => triggerQuickAction(btn.dataset.quick));
-      });
-
-      // İlk kurulum modalı
-      document.getElementById('setupSaveBtn').addEventListener('click', () => {
-        const key = document.getElementById('setupApiKeyInput').value.trim();
-        if (!key) {
-          showToast('⚠️ Geçerli bir API anahtarı gir.');
-          return;
-        }
-        state.apiKey = key;
-        localStorage.setItem(STORAGE_KEYS.API_KEY, key);
-        document.getElementById('settingsApiKey').value = key;
-        document.getElementById('setupModal').classList.add('hidden');
-        showToast('✅ API anahtarı kaydedildi');
-      });
-      document.getElementById('setupSkipBtn').addEventListener('click', () => {
-        document.getElementById('setupModal').classList.add('hidden');
-      });
-
-      // Son durum düzenleme
-      document.getElementById('editStatusBtn').addEventListener('click', () => {
-        const current = state.memory.son_durum || '';
-        const textEl = document.getElementById('memoryStatusText');
-        const btn = document.getElementById('editStatusBtn');
-        if (btn.textContent === 'Düzenle') {
-          textEl.innerHTML = `<textarea id="statusEditArea" rows="2" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-emerald-500/40 text-sm text-white focus:outline-none">${current}</textarea>`;
-          btn.textContent = 'Kaydet';
-        } else {
-          const area = document.getElementById('statusEditArea');
-          if (area) {
-            state.memory.son_durum = area.value.trim() || 'Durum belirtilmedi.';
-            saveMemory();
-            showToast('✅ Durum güncellendi');
-          }
-          btn.textContent = 'Düzenle';
-          renderMemory();
-        }
-      });
-
-      // Ayarlar kaydetme
-      document.getElementById('settingsApiKey').value = state.apiKey;
-      document.getElementById('settingsModel').value = state.model;
-
-      document.getElementById('toggleApiKeyBtn').addEventListener('click', () => {
-        const input = document.getElementById('settingsApiKey');
-        const btn = document.getElementById('toggleApiKeyBtn');
-        const isPass = input.type === 'password';
-        input.type = isPass ? 'text' : 'password';
-        btn.textContent = isPass ? 'Gizle' : 'Göster';
-      });
-
-      document.getElementById('saveSettingsBtn').addEventListener('click', () => {
-        state.apiKey = document.getElementById('settingsApiKey').value.trim();
-        state.model = document.getElementById('settingsModel').value;
-        localStorage.setItem(STORAGE_KEYS.API_KEY, state.apiKey);
-        localStorage.setItem(STORAGE_KEYS.MODEL, state.model);
-        showToast('✅ Ayarlar kaydedildi');
-      });
-
-      // JSON Yedek İndir
-      document.getElementById('exportBtn').addEventListener('click', () => {
-        const payload = {
-          version: 1,
-          exportedAt: new Date().toISOString(),
-          memory: state.memory,
-          messages: state.messages
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `odak-kocu-yedek-${new Date().toISOString().slice(0, 10)}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('📦 Yedek dosyası indirildi');
-      });
-
-      // JSON Yedek Yükle
-      document.getElementById('importInput').addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const data = JSON.parse(reader.result);
-            if (data.memory) state.memory = { ...DEFAULT_MEMORY, ...data.memory };
-            if (Array.isArray(data.messages)) state.messages = data.messages;
-            saveMemory();
-            saveMessages();
-            renderMessages();
-            renderMemory();
-            showToast('✅ Yedek başarıyla yüklendi');
-          } catch {
-            showToast('⚠️ Geçersiz JSON dosyası');
-          }
-        };
-        reader.readAsText(file);
-        e.target.value = '';
-      });
-
-      // Sohbeti temizle
-      document.getElementById('clearChatBtn').addEventListener('click', () => {
-        showConfirm('Sohbeti Temizle', 'Tüm mesaj geçmişi silinecek ama hafızandaki profil korunacak. Devam edilsin mi?', () => {
-          state.messages = [WELCOME_MESSAGE];
-          saveMessages();
-          renderMessages();
-          showToast('🧹 Sohbet temizlendi');
-        });
-      });
-
-      // Tüm verileri sıfırla
-      document.getElementById('resetAllBtn').addEventListener('click', () => {
-        showConfirm('Tüm Verileri Sıfırla', 'API anahtarı, hafıza ve tüm sohbet geçmişin kalıcı olarak silinecek. Emin misin?', () => {
-          localStorage.clear();
-          state.apiKey = '';
-          state.model = DEFAULT_MODEL;
-          state.messages = [WELCOME_MESSAGE];
-          state.memory = { ...DEFAULT_MEMORY };
-          document.getElementById('settingsApiKey').value = '';
-          document.getElementById('settingsModel').value = DEFAULT_MODEL;
-          updateMemoryBadge();
-          renderMessages();
-          renderMemory();
-          showToast('🗑️ Tüm veriler sıfırlandı');
-        });
-      });
-    }
-
-    // Başlat
-    window.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      bindEvents();
-      renderMessages();
-      updateMemoryBadge();
+    async function sendMessage(textOverride = null) {
+      const text = (textOverride ?? inputEl.value).trim();
+      if (!text) return;
 
       if (!state.apiKey) {
-        document.getElementById('setupModal').classList.remove('hidden');
+        openModal();
+        alert('Lütfen önce Gemini API anahtarını girip kaydet.');
+        return;
+      }
+
+      inputEl.value = '';
+      inputEl.style.height = 'auto';
+      addMessage('user', text);
+
+      sendBtn.disabled = true;
+      showTyping();
+
+      try {
+        const history = state.messages
+          .filter(m => m.role === 'user' || m.role === 'ai')
+          .slice(-14)
+          .map(m => ({
+            role: m.role === 'user' ? 'user' : 'model',
+            parts: [{ text: m.text }]
+          }));
+
+        const reply = await callGemini(history, buildSystemPrompt(), false);
+        removeTyping();
+        addMessage('ai', reply);
+
+        state.msgCountSinceMemoryUpdate += 1;
+        saveState();
+
+        // Her 2 kullanıcı mesajında bir hafızayı otomatik güncelle
+        if (state.msgCountSinceMemoryUpdate >= 2) {
+          state.msgCountSinceMemoryUpdate = 0;
+          saveState();
+          updateMemoryInBackground();
+        }
+      } catch (err) {
+        removeTyping();
+        addMessage('system', `Hata: ${err.message}`);
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    function openModal() {
+      document.getElementById('apiKey').value = state.apiKey;
+      document.getElementById('modelSelect').value = state.model;
+      document.getElementById('memGoals').value = state.memory.goals;
+      document.getElementById('memHabits').value = state.memory.habits;
+      document.getElementById('memNotes').value = state.memory.notes;
+      modal.classList.add('open');
+    }
+
+    function closeModal() {
+      modal.classList.remove('open');
+    }
+
+    // Event Listeners
+    sendBtn.addEventListener('click', () => sendMessage());
+
+    inputEl.addEventListener('input', () => {
+      inputEl.style.height = 'auto';
+      inputEl.style.height = Math.min(inputEl.scrollHeight, 120) + 'px';
+    });
+
+    inputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
       }
     });
+
+    document.querySelectorAll('.chip').forEach(btn => {
+      btn.addEventListener('click', () => sendMessage(btn.dataset.prompt));
+    });
+
+    document.getElementById('memoryBtn').addEventListener('click', openModal);
+    document.getElementById('closeModal').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.getElementById('saveSettings').addEventListener('click', () => {
+      state.apiKey = document.getElementById('apiKey').value.trim();
+      state.model = document.getElementById('modelSelect').value;
+      state.memory.goals = document.getElementById('memGoals').value.trim();
+      state.memory.habits = document.getElementById('memHabits').value.trim();
+      state.memory.notes = document.getElementById('memNotes').value.trim();
+      saveState();
+      closeModal();
+      statusText.textContent = 'Ayarlar kaydedildi ✓';
+      setTimeout(() => { statusText.textContent = 'Hafıza aktif'; }, 2000);
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const data = { ...state, apiKey: '' }; // Güvenlik için API anahtarını yedeğe alma
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `odak-kocu-yedek-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    });
+
+    document.getElementById('importBtn').addEventListener('click', () => {
+      document.getElementById('importFile').click();
+    });
+
+    document.getElementById('importFile').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          const currentKey = state.apiKey;
+          state = {
+            ...structuredClone(defaultState),
+            ...imported,
+            apiKey: imported.apiKey || currentKey,
+            memory: { ...defaultState.memory, ...(imported.memory || {}) }
+          };
+          saveState();
+          renderChat();
+          openModal();
+          alert('Yedek başarıyla yüklendi.');
+        } catch {
+          alert('Geçersiz JSON dosyası.');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('clearChatBtn').addEventListener('click', () => {
+      if (!confirm('Sadece sohbet geçmişi silinecek, hafızan korunacak. Emin misin?')) return;
+      state.messages = [{ role: 'ai', text: 'Sohbet temizlendi. Hafızan hâlâ bende. Bugünkü hedefin ne?' }];
+      saveState();
+      renderChat();
+      closeModal();
+    });
+
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+      if (!confirm('Tüm hafıza, ayarlar ve sohbet silinecek. Emin misin?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = structuredClone(defaultState);
+      renderChat();
+      closeModal();
+    });
+
+    // Başlangıç
+    renderChat();
+
+    // Service Worker kaydı (PWA)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
