@@ -1,4 +1,3 @@
-Aşağıdaki kod bloğunun sağ üstündeki Kopyala butonuna dokunup doğrudan GitHub'daki icon.svg dosyana yapıştırabilirsin:
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
@@ -15,4 +14,3 @@ Aşağıdaki kod bloğunun sağ üstündeki Kopyala butonuna dokunup doğrudan G
   <circle cx="256" cy="256" r="142" fill="none" stroke="url(#accent)" stroke-width="26" stroke-linecap="round" stroke-dasharray="680 220" transform="rotate(-45 256 256)"/>
   <path d="M276 144L178 278h68l-14 90 102-136h-68l10-88z" fill="url(#accent)"/>
 </svg>
-
