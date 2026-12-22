@@ -1,5 +1,5 @@
-const CACHE_NAME = 'odak-kocu-v2';
-const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
+const CACHE_NAME = 'odak-kocu-v3';
+const ASSETS = ['./', './index.html', './manifest.json', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
